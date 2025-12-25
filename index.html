@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - Tugas Akhir</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 id="form-title">Login Masuk</h2>
+            <p id="form-subtitle">Silakan login untuk melanjutkan</p>
+            
+            <input type="text" id="email-input" placeholder="Email" autocomplete="off">
+            <input type="password" id="password-input" placeholder="Password">
+            
+            <input type="text" id="name-input" placeholder="Nama Lengkap" style="display:none;" autocomplete="off">
+
+            <button id="submit-btn" onclick="handleAuth()">Login</button>
+            
+            <p style="margin-top: 15px; font-size: 14px; color: #ccc;">
+                <span id="toggle-text">Belum punya akun?</span> 
+                <a href="#" onclick="toggleMode()" style="color: var(--btn-color); text-decoration: none;">Klik di sini</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <header>
+            Asisten Cerdas (Tugas Akhir)
+            <button onclick="location.reload()" style="float: right; font-size: 12px; background: #ff4d4d; border: none; padding: 5px 10px; border-radius: 4px; color: white; cursor: pointer;">Logout</button>
+        </header>
+
+        <div id="chat-container">
+            </div>
+
+        <div class="input-area">
+            <div class="input-box">
+                <input type="text" id="user-input" placeholder="Kirim pesan..." onkeypress="handleEnter(event)">
+                <button id="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

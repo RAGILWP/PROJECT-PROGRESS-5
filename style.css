@@ -1,0 +1,114 @@
+:root {
+    --bg-color: #343541;
+    --chat-bg: #444654;
+    --user-msg-bg: #343541;
+    --bot-msg-bg: #444654;
+    --text-color: #ececf1;
+    --input-bg: #40414f;
+    --btn-color: #19c37d;
+    --border-color: #565869;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* TAMPILAN LOGIN */
+#login-screen {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.login-box {
+    background: var(--chat-bg);
+    padding: 2rem;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    width: 90%;
+    max-width: 400px;
+}
+
+.login-box input {
+    width: 90%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+    background: var(--input-bg);
+    color: white;
+    font-size: 16px;
+    box-sizing: border-box; 
+}
+
+.login-box button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background-color: var(--btn-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.login-box button:disabled { background-color: #555; cursor: not-allowed; }
+
+/* TAMPILAN CHAT */
+#main-app { display: none; flex-direction: column; height: 100%; }
+
+header {
+    background-color: var(--bg-color);
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: bold;
+}
+
+#chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 20px;
+    scroll-behavior: smooth;
+}
+
+.message-row {
+    padding: 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: center;
+}
+
+.message-row.bot { background-color: var(--bot-msg-bg); }
+.message-row.user { background-color: var(--user-msg-bg); }
+
+.message-content { width: 100%; max-width: 800px; display: flex; gap: 15px; line-height: 1.6; }
+.avatar { width: 30px; height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+.bot .avatar { background-color: var(--btn-color); color: white; }
+.user .avatar { background-color: #5436da; color: white; }
+.text { flex: 1; word-wrap: break-word; }
+
+/* AREA KETIK */
+.input-area {
+    background-color: var(--bg-color);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--border-color);
+}
+.input-box { width: 100%; max-width: 800px; position: relative; display: flex; }
+input[type="text"] { width: 100%; padding: 15px; padding-right: 50px; background-color: var(--input-bg); border: 1px solid var(--border-color); color: white; border-radius: 12px; font-size: 16px; outline: none; }
+#send-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--border-color); cursor: pointer; font-size: 20px; }

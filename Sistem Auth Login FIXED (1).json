@@ -1,0 +1,277 @@
+{
+  "name": "Sistem Auth Login FIXED",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webapp-auth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -592,
+        -48
+      ],
+      "id": "4423ff08-2405-44d6-9ae7-4fdb8451e075",
+      "name": "Webhook Auth",
+      "webhookId": "d782a2b4-b326-4ff7-a8cc-ac149e570308"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1QV7mm84q5IDJg1y0HbosHe2pF9i1Ki38SaJAnknJiIo",
+          "mode": "list",
+          "cachedResultName": "DB_User_Chatbot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QV7mm84q5IDJg1y0HbosHe2pF9i1Ki38SaJAnknJiIo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QV7mm84q5IDJg1y0HbosHe2pF9i1Ki38SaJAnknJiIo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -368,
+        -48
+      ],
+      "id": "6c59c8d2-e75c-4788-ae72-72c403293085",
+      "name": "Baca Database User",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "upgMuxcCyAVb0Ohq",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// AMBIL DATA DARI WEBHOOK\nconst webhookData = $('Webhook Auth').item.json.body;\n\n// 1. BERSIHKAN ACTION (KUNCI UTAMA)\n// Kita paksa action jadi huruf kecil & buang spasi biar pasti cocok\nconst action = (webhookData.action || '').toString().toLowerCase().trim();\n\n// 2. BERSIHKAN DATA USER\nconst inputEmail = (webhookData.email || '').toString().toLowerCase().trim();\nconst inputPass = (webhookData.password || '').toString().trim();\nconst inputNama = (webhookData.nama || '').trim();\n\n// AMBIL DATA DARI DATABASE\nconst users = items.map(item => item.json);\nconst existingUser = users.find(u => {\n    const dbEmail = (u.email || '').toString().toLowerCase().trim();\n    return dbEmail === inputEmail;\n});\n\nlet response = {};\n\n// --- LOGIKA UTAMA ---\n\nif (action === 'login') {\n  // BLOK LOGIN\n  if (existingUser) {\n      const dbPass = (existingUser.password || '').toString().trim();\n      if (dbPass === inputPass) {\n          response = { status: 'success', message: 'Login Berhasil', nama: existingUser.nama, email: existingUser.email };\n      } else {\n          response = { status: 'error', message: 'Email/Password salah' };\n      }\n  } else {\n      response = { status: 'error', message: 'Email tidak ditemukan' };\n  }\n\n} else if (action === 'register') {\n  // BLOK REGISTER\n  if (existingUser) {\n    response = { status: 'error', message: 'Email sudah terdaftar' };\n  } else {\n    // SUKSES REGISTER\n    response = { \n      status: 'success', \n      message: 'Register Berhasil', \n      saveToSheet: true, \n      newUserData: { email: inputEmail, password: inputPass, nama: inputNama } \n    };\n  }\n\n} else {\n  // BLOK DEBUG (JIKA ACTION TIDAK DIKENALI)\n  // Ini akan memberitahu kita kalau actionnya aneh-aneh\n  response = { \n      status: 'error', \n      message: `Error Sistem: Action tidak dikenali. Yang diterima n8n adalah: \"${action}\"` \n  };\n}\n\nreturn { json: response };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -48
+      ],
+      "id": "ddf3c824-7ce0-41f8-9f33-d308f90dc954",
+      "name": "Logika Auth"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "a8834501-b9ae-46e0-8a3c-2ea46ffac34a",
+              "leftValue": "={{ $json.saveToSheet }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -48
+      ],
+      "id": "35a18851-1f05-4839-883f-6e26a2f0ee22",
+      "name": "Perlu Simpan?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Logika Auth').item.json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -32
+      ],
+      "id": "d4d15d3b-9e91-4a8b-9889-967f0e851b4a",
+      "name": "Respond Auth"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QV7mm84q5IDJg1y0HbosHe2pF9i1Ki38SaJAnknJiIo",
+          "mode": "list",
+          "cachedResultName": "DB_User_Chatbot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QV7mm84q5IDJg1y0HbosHe2pF9i1Ki38SaJAnknJiIo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fJOI_zGqJlic7JdKbIKzcIMuQO77qMLNRyd5e-8EVDA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.newUserData.email }}",
+            "password": "={{ $json.newUserData.password }}",
+            "nama": "={{ $json.newUserData.nama }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "password",
+              "displayName": "password",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -144
+      ],
+      "id": "b854c28d-18f0-4370-904a-297c42add1d7",
+      "name": "Simpan User Baru",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "upgMuxcCyAVb0Ohq",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook Auth": {
+      "main": [
+        [
+          {
+            "node": "Baca Database User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca Database User": {
+      "main": [
+        [
+          {
+            "node": "Logika Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logika Auth": {
+      "main": [
+        [
+          {
+            "node": "Perlu Simpan?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perlu Simpan?": {
+      "main": [
+        [
+          {
+            "node": "Simpan User Baru",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simpan User Baru": {
+      "main": [
+        [
+          {
+            "node": "Respond Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6867b37d-4d1d-4500-adc1-88d111ca2a8c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "43bd8ca608743cfb33ca19e655adf5d810277b6867080682d8af07d7613bf6bb"
+  },
+  "id": "mVGz6La3qiR5zH8M",
+  "tags": []
+}
